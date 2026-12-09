@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVH 2027 ABP - Budget App</title>
+<style>
+  *{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#eef1f3}
+  .topbar{background:#111;color:#fff;padding:10px 15px;display:flex;justify-content:space-between;font-size:13px}
+  .selectors{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;border-bottom:1px solid #ddd;align-items:center}
+  select,input[type=number]{padding:8px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+  .badge{background:#f1f1f1;padding:4px 8px;border-radius:20px;font-size:12px}
+  .savebtn{background:#111;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold}
+  .main{display:flex;gap:12px;padding:12px;max-width:1200px;margin:auto;align-items:flex-start}
+  .grid-card{flex:2;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+  .grid-head{padding:14px 16px;border-bottom:1px solid #eee} .grid-head h2{margin:0;font-size:18px} .grid-head p{margin:4px 0 0;color:#666;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #eee} th:first-child,td:first-child{text-align:left}
+  th{background:#f8f9fa} .blue{color:#1a56db;font-weight:bold} .tag{font-size:9px;background:#e8efff;color:#1a56db;padding:2px 4px;border-radius:4px}
+  .pos-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:12px}
+  .pos-btn{border:none;border-radius:10px;padding:14px 6px;color:#fff;font-weight:bold;cursor:pointer;font-size:13px}
+  .rooms{background:#2a7a5b}.food{background:#e67e22}.bev{background:#2980b9}.other{background:#8e44ad}
+  .pos-btn small{display:block;font-weight:normal;font-size:11px;opacity:.9}
+  .inspector{flex:1;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.08);position:sticky;top:12px}
+  .insp-head{background:#f8f9fa;padding:12px;border-bottom:1px solid #eee} .insp-head h3{margin:0;font-size:16px}
+  .receipt{padding:12px;font-size:13px} .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #eee}
+  .total{font-weight:bold;font-size:15px} .green{color:#2a7a5b}.red{color:#d32f2f}
+  .btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:8px} .save{background:#2a7a5b;color:#fff} .clear{background:#eee}
+  .audit{padding:12px;background:#f9f9f9;font-size:12px;color:#444} .comment-box{width:100%;height:60px;border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:8px}
+  .pass{background:#1a9e4b;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;margin:12px;border-radius:8px}
+  @media(max-width:800px){.main{flex-direction:column}.pos-grid{grid-template-columns:1fr 1fr}.inspector{position:static;width:100%}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div><b>AVH 2027 ABP</b> &nbsp;·&nbsp; User Manual & Workflow Guide</div><div>4. Working in the grid</div></div>
+
+<div class="selectors">
+  <select><option>AVH - Apo View Hotel</option><option>E08 - Eurotel</option><option>Sogo</option></select>
+  <select><option>Proposed Budget 2027 (BudNY)</option></select>
+  <span style="font-size:12px;color:#888">vs</span>
+  <select><option>2026 Fcst</option></select>
+  <select><option>Role: FP&A Analyst</option><option>Role: Branch Manager</option><option>Role: Executive</option></select>
+  <span class="badge">Draft ● Autosaved <span id="clock"></span></span>
+  <button class="savebtn" onclick="saveEntry()">💾 Save revision</button>
+</div>
+
+<div class="main">
+  <div class="grid-card">
+    <div class="grid-head"><h2>Monthly Drivers & Budget</h2><p>Blue = Input line (IN). Select a category to record a sale, or type directly in the grid.</p></div>
+
+    <div class="pos-grid">
+      <button class="pos-btn rooms" onclick="add('rooms',1000)">🛏️ ROOMS<small>₱1,000</small></button>
+      <button class="pos-btn food" onclick="add('food',500)">🍽️ FOOD<small>₱500</small></button>
+      <button class="pos-btn bev" onclick="add('beverage',200)">🥤 BEVERAGE<small>₱200</small></button>
+      <button class="pos-btn other" onclick="add('other',100)">🎁 OTHER<small>₱100</small></button>
+    </div>
+
+    <table>
+      <tr><th>Line / Driver</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Total</th></tr>
+      <tr><td><b>Rooms Revenue</b> <span class="tag">IN</span></td><td><input type="number" id="rooms" value="0" style="width:90px"></td><td class="blue" id="rooms-feb">0</td><td class="blue" id="rooms-mar">0</td><td class="blue" id="rooms-total">₱0</td></tr>
+      <tr><td><b>Food Revenue</b> <span class="tag">IN</span></td><td><input type="number" id="food" value="0" style="width:90px"></td><td class="blue" id="food-feb">0</td><td class="blue" id="food-mar">0</td><td class="blue" id="food-total">₱0</td></tr>
+      <tr><td><b>Beverage Revenue</b> <span class="tag">IN</span></td><td><input type="number" id="beverage" value="0" style="width:90px"></td><td class="blue" id="beverage-feb">0</td><td class="blue" id="beverage-mar">0</td><td class="blue" id="beverage-total">₱0</td></tr>
+      <tr><td><b>Other Revenue</b> <span class="tag">IN</span></td><td><input type="number" id="other" value="0" style="width:90px"></td><td class="blue" id="other-feb">0</td><td class="blue" id="other-mar">0</td><td class="blue" id="other-total">₱0</td></tr>
+      <tr><td><b>Total Revenue</b> <span>ƒ</span></td><td colspan="3" style="text-align:center;color:#666;font-size:12px">Calculated — auto sum</td><td class="blue" id="totalRevenue">₱0</td></tr>
+      <tr><td><b>Total Expenses</b> <span class="tag">IN</span></td><td><input type="number" id="expenses" value="0" style="width:90px"></td><td colspan="2" style="text-align:center;color:#666;font-size:12px">—</td><td class="red" id="exp-total">₱0</td></tr>
+      <tr><td><b>Profit / GOP</b> <span>ƒ</span></td><td colspan="3"></td><td id="profit" class="green">₱0</td></tr>
+    </table>
+
+    <div class="pass"><div><div style="font-size:11px">RELEASE STATUS</div><b style="font-size:22px">PASS</b></div><div style="text-align:right;font-size:12px">0 fail &nbsp; 5 warn &nbsp; 28 pass<br><span id="margin" style="font-size:11px"></span></div></div>
+  </div>
+
+  <div class="inspector">
+    <div class="insp-head"><h3>Inspector</h3><p style="margin:4px 0 0;color:#666;font-size:12px">Banquet & Venue Covers • Profit • <span style="color:#1a56db">Editable</span></p></div>
+    <div class="receipt">
+      <div style="font-weight:bold;margin-bottom:6px">Dependency trace</div>
+      <div style="font-size:12px;color:#555;line-height:1.6">Rooms + Food + Beverage + Other → Total Revenue → GOP → IBIT → NIAT<br>Antecedents: Direct input • Consequents: Total Revenue, GOP</div>
+      <hr>
+      <div class="row"><span>Rooms:</span><b id="r-rooms">₱0.00</b></div>
+      <div class="row"><span>Food:</span><b id="r-food">₱0.00</b></div>
+      <div class="row"><span>Beverage:</span><b id="r-beverage">₱0.00</b></div>
+      <div class="row"><span>Other:</span><b id="r-other">₱0.00</b></div>
+      <div class="row total"><span>Total Revenue:</span><b id="r-total">₱0.00</b></div>
+      <div class="row"><span>Less: Expenses:</span><b id="r-exp">₱0.00</b></div>
+      <div class="row total"><span>PROFIT:</span><b id="r-profit" class="green">₱0.00</b></div>
+      <button class="btn save" onclick="saveEntry()">💾 SAVE</button>
+      <button class="btn clear" onclick="resetToday()">🔄 New Day / Reset</button>
+      <p id="status" style="color:green;font-size:12px;text-align:center;min-height:16px;"></p>
+    </div>
+    <div class="audit"><b>🔍 Audit trail (1)</b><br><span id="audit-text">No change yet.</span><br><br><b>💬 Comments (1)</b><br><span style="color:#555">J. Santos (FP&A) — June wedding season — 3 confirmed weddings.</span><textarea class="comment-box" placeholder="Add a note to this cell..."></textarea><button class="btn" style="background:#111;color:#fff" onclick="alert('Comment posted! (demo)')">Post comment</button>
+    <div style="margin-top:10px"><b>📋 History</b><div id="history" style="margin-top:6px"><i>No saved yet</i></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ids=["rooms","food","beverage","other","expenses"];
+  function format(n){return "₱"+Number(n).toLocaleString("en-PH",{minimumFractionDigits:2});}
+  function add(id,amt){let el=document.getElementById(id); el.value=(Number(el.value)||0)+amt; calculate();}
+  function resetToday(){if(confirm("Start new day?")){ids.forEach(id=>document.getElementById(id).value=0); calculate();}}
+  function calculate(){
+    let v={}; ids.forEach(id=>v[id]=Number(document.getElementById(id).value)||0);
+    let total=v.rooms+v.food+v.beverage+v.other; let profit=total-v.expenses; let margin=total>0?(profit/total*100).toFixed(1):0;
+    document.getElementById("rooms-total").textContent=format(v.rooms);
+    document.getElementById("food-total").textContent=format(v.food);
+    document.getElementById("beverage-total").textContent=format(v.beverage);
+    document.getElementById("other-total").textContent=format(v.other);
+    document.getElementById("totalRevenue").textContent=format(total);
+    document.getElementById("exp-total").textContent=format(v.expenses);
+    let p=document.getElementById("profit"); p.textContent=format(profit); p.className=profit>=0?"green":"red";
+    document.getElementById("r-rooms").textContent=format(v.rooms);
+    document.getElementById("r-food").textContent=format(v.food);
+    document.getElementById("r-beverage").textContent=format(v.beverage);
+    document.getElementById("r-other").textContent=format(v.other);
+    document.getElementById("r-total").textContent=format(total);
+    document.getElementById("r-exp").textContent=format(v.expenses);
+    let rp=document.getElementById("r-profit"); rp.textContent=format(profit); rp.className=profit>=0?"green":"red";
+    document.getElementById("margin").textContent="Margin: "+margin+"%";
+    document.getElementById("audit-text").textContent="Last edit: "+new Date().toLocaleString()+" — Total: "+format(total)+" → Profit: "+format(profit);
+    localStorage.setItem("avh_current",JSON.stringify(v));
+    return {...v,total,profit};
+  }
+  function saveEntry(){
+    let d=calculate(); let h=JSON.parse(localStorage.getItem("avh_history")||"[]");
+    h.unshift({...d,date:new Date().toLocaleString()}); localStorage.setItem("avh_history",JSON.stringify(h));
+    document.getElementById("status").textContent="Saved! ✅ Revision saved"; setTimeout(()=>document.getElementById("status").textContent="",2000); showHistory();
+  }
+  function showHistory(){
+    let h=JSON.parse(localStorage.getItem("avh_history")||"[]"); let div=document.getElementById("history");
+    if(!h.length){div.innerHTML="<i>No saved yet</i>";return;}
+    div.innerHTML=h.slice(0,5).map(x=>`<div style="background:#fff;padding:8px;border-radius:6px;margin-bottom:6px;border:1px solid #eee"><b>${x.date}</b><br>Revenue: ${format(x.total)} | Profit: ${format(x.profit)}</div>`).join("");
+  }
+  let saved=JSON.parse(localStorage.getItem("avh_current")||"{}"); ids.forEach(id=>{if(saved[id]!=null) document.getElementById(id).value=saved[id];});
+  ids.forEach(id=>document.getElementById(id).addEventListener("input",calculate));
+  calculate(); showHistory();
+  setInterval(()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString();},1000);
+</script>
+</body>
+</html>
